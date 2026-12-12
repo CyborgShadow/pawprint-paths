@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -5,6 +6,10 @@ import '../art.dart';
 import '../game.dart';
 import 'theme.dart';
 import 'widgets.dart';
+
+/// Shows the "All games" link on the title screen. Only the web version links
+/// back to the website; tests can turn it on to check the layout.
+bool showAllGames = kIsWeb;
 
 /// Every pop-up card: title screen, menu, how to play, stats, pups, and the win.
 class SheetHost extends StatelessWidget {
@@ -35,25 +40,38 @@ class SheetHost extends StatelessWidget {
       ),
       Positioned.fill(
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: mq.size.height < 500 ? 8 : 20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-                  decoration: BoxDecoration(
-                    color: start ? const Color(0x00000000) : p.surf,
-                    borderRadius: BorderRadius.circular(24),
-                    border: start ? null : Border.all(color: p.line, width: 3),
-                    boxShadow: start ? null : [BoxShadow(color: p.line.withValues(alpha: .5), offset: const Offset(0, 6))],
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (start && showAllGames)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                child: BackPill('All games', label: 'Back to all games on cyborgshadow.com', onTap: () {
+                  g.click();
+                  launchUrl(Uri.parse('https://cyborgshadow.com/'), webOnlyWindowName: '_self');
+                }),
+              ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: mq.size.height < 500 ? 8 : 20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                      decoration: BoxDecoration(
+                        color: start ? const Color(0x00000000) : p.surf,
+                        borderRadius: BorderRadius.circular(24),
+                        border: start ? null : Border.all(color: p.line, width: 3),
+                        boxShadow:
+                            start ? null : [BoxShadow(color: p.line.withValues(alpha: .5), offset: const Offset(0, 6))],
+                      ),
+                      child: DefaultTextStyle(style: nunito(16, p.ink), child: content),
+                    ),
                   ),
-                  child: DefaultTextStyle(style: nunito(16, p.ink), child: content),
                 ),
               ),
             ),
-          ),
+          ]),
         ),
       ),
     ]);
@@ -77,10 +95,16 @@ class SheetHost extends StatelessWidget {
       _gap(4),
       Text('A cozy corgi walking puzzle', textAlign: TextAlign.center, style: nunito(18, p.soft)),
       _gap(22),
-      Btn(g.level > 1 ? 'Play Level ${g.level}' : 'Let\'s walk!', hot: true, fontSize: 22, minHeight: 58, onTap: g.playPressed),
+      Btn(_playLabel, hot: true, fontSize: 22, minHeight: 58, onTap: g.playPressed),
       _gap(14),
       Text('No ads. No tracking. Just a good pup.', textAlign: TextAlign.center, style: nunito(14, p.soft, weight: 600)),
     ]);
+  }
+
+  String get _playLabel {
+    final s = g.w;
+    if (s != null && !s.done && s.kind != 'level') return 'Continue ${g.modeLabel.toLowerCase()}';
+    return g.level > 1 ? 'Play Level ${g.level}' : 'Let\'s walk!';
   }
 
   Widget _drawer(BuildContext context, Pal p) {
