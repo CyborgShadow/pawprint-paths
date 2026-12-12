@@ -289,3 +289,54 @@ class _BobState extends State<Bob> with SingleTickerProviderStateMixin {
     );
   }
 }
+
+/// Small pill with a painted left chevron: "All games" on the title screen,
+/// "Menu" while walking. Same look in every Cyborg Shadow game.
+class BackPill extends StatelessWidget {
+  final String text;
+  final String label;
+  final VoidCallback onTap;
+  const BackPill(this.text, {super.key, required this.label, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    final k = MediaQuery.textScalerOf(context).scale(16) / 16; // chevron grows with the text
+    return Press(
+      onTap: onTap,
+      color: p.surf,
+      shadow: p.line,
+      label: label,
+      radius: 999,
+      minHeight: 44,
+      padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        CustomPaint(size: Size(14 * k, 18 * k), painter: _Chevron(p.ink)),
+        const SizedBox(width: 5),
+        Text(text, maxLines: 1, softWrap: false, style: fredoka(16, p.ink)),
+      ]),
+    );
+  }
+}
+
+class _Chevron extends CustomPainter {
+  final Color color;
+  _Chevron(this.color);
+  @override
+  void paint(Canvas c, Size s) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s.width * .22
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    c.drawPath(
+        Path()
+          ..moveTo(s.width * .72, s.height * .18)
+          ..lineTo(s.width * .28, s.height * .5)
+          ..lineTo(s.width * .72, s.height * .82),
+        paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _Chevron old) => old.color != color;
+}

@@ -49,6 +49,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         g.playPressed();
       } else if (g.sheet != Sheet.none) {
         g.close();
+      } else {
+        g.toMenu();
       }
       return KeyEventResult.handled;
     }
@@ -87,14 +89,25 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final s = g.w;
 
     final header = Row(children: [
+      BackPill('Menu', label: 'Back to menu', onTap: g.toMenu),
+      SizedBox(width: narrow ? 6 : 10),
       Corgi(g.pup, size: narrow ? 38 : 48),
       const SizedBox(width: 8),
       Expanded(
-        child: Text('Pawprint Paths',
+        // The name shows only when it fits next to the Menu button (it's on the title screen anyway).
+        child: LayoutBuilder(builder: (context, box) {
+          final style = fredoka(narrow ? (w <= 360 ? 22 : 25) : 34, p.ink, weight: 700, height: 1.05);
+          final tp = TextPainter(
+            text: TextSpan(text: 'Pawprint Paths', style: style),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
             maxLines: 1,
-            overflow: TextOverflow.fade,
-            softWrap: false,
-            style: fredoka(narrow ? (w <= 360 ? 22 : 25) : 34, p.ink, weight: 700, height: 1.05)),
+          )..layout();
+          final fits = tp.width <= box.maxWidth;
+          tp.dispose();
+          if (!fits) return const SizedBox();
+          return Text('Pawprint Paths', maxLines: 1, softWrap: false, style: style);
+        }),
       ),
       IcoBtn(g.soundOn ? 'soundOn' : 'soundOff',
           label: g.soundOn ? 'Mute sound' : 'Turn sound on', size: narrow ? 40 : 44, onTap: g.toggleSound),

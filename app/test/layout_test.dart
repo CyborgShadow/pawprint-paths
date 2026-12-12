@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pawprint_paths/game.dart';
 import 'package:pawprint_paths/main.dart';
+import 'package:pawprint_paths/ui/sheets.dart';
 
 const devices = <String, (Size, double, EdgeInsets)>{
   'small320': (Size(320, 568), 1.0, EdgeInsets.only(top: 20)),
@@ -34,6 +35,8 @@ Future<void> loadFonts() async {
 void main() {
   final shots = Platform.environment['SHOTS'] == '1';
   setUpAll(loadFonts);
+  // The web build shows "All games" on the title screen; show it here too so its layout is checked.
+  showAllGames = true;
 
   for (final e in devices.entries) {
     for (final dark in [false, true]) {
@@ -70,13 +73,34 @@ void main() {
         }
 
         await shot('1-start');
+        final allGames = find.bySemanticsLabel('Back to all games on cyborgshadow.com');
+        expect(allGames, findsOneWidget);
+        expect(tester.getSize(allGames).height, greaterThanOrEqualTo(44));
+        expect(tester.getSize(allGames).width, greaterThanOrEqualTo(44));
         g.sheet = Sheet.none;
         g.notifyListeners();
         await shot('2-game');
+        expect(allGames, findsNothing);
         for (var k = 0; k < 9; k++) {
           g.hint();
         }
         await shot('3-moves');
+
+        // "Menu" goes back to the title screen and keeps the walk.
+        final menu = find.bySemanticsLabel('Back to menu');
+        expect(menu, findsOneWidget);
+        expect(tester.getSize(menu).height, greaterThanOrEqualTo(44));
+        final walked = List.of(g.w!.path), secs = g.w!.secs;
+        await tester.tap(menu);
+        await tester.pump();
+        expect(g.sheet, Sheet.start);
+        expect(g.w!.path, walked);
+        expect(g.w!.secs, secs);
+        await shot('3-menu');
+        expect(allGames, findsOneWidget);
+        g.sheet = Sheet.none;
+        g.notifyListeners();
+        await tester.pump();
         g.lastNewPup = 1;
         for (final s in [Sheet.drawer, Sheet.how, Sheet.stats, Sheet.pups]) {
           g.open(s);

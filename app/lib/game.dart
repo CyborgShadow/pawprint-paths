@@ -322,6 +322,15 @@ class Game extends ChangeNotifier {
 
   void click() => sound.play('click');
 
+  /// Back to the title screen. The current walk, its time and all progress are kept.
+  void toMenu() {
+    if (sheet != Sheet.none) return;
+    click();
+    sheet = Sheet.start;
+    save();
+    notifyListeners();
+  }
+
   void toggleSound() {
     final on = !soundOn;
     music = on;
